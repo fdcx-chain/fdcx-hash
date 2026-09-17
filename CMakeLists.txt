@@ -8,8 +8,6 @@ add_library(
     STATIC
     FishHash.cpp
     3rdParty/blake3.c
-    3rdParty/blake3_portable.c
-    3rdParty/blake3_dispatch.c
     3rdParty/keccak.c
 )
 
