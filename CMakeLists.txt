@@ -12,3 +12,9 @@ add_library(
 )
 
 install(TARGETS FishHash DESTINATION .)
+
+# Standalone correctness/determinism self-test (built only when this dir is the top project).
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    add_executable(fdcxhash_selftest fdcxhash_selftest.cpp)
+    target_link_libraries(fdcxhash_selftest FishHash)
+endif()
