@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.9)
-project(LibFishHash CXX)
+project(LibFishHash C CXX)
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_OSX_DEPLOYMENT_TARGET 12.0)
 
