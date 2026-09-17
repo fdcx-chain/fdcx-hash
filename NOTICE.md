@@ -6,4 +6,7 @@ FDCX's proof-of-work hash. Vendored from Iron Fish's FishHash and modified here.
 - License: MPL-2.0 (per the `fish_hash` crate); modifications to these files remain MPL-2.0.
 - Bundles BLAKE3 and Keccak under `3rdParty/`.
 
-Local changes: `3rdParty/blake3.c` guards the `blake3_neon.c` include behind `BLAKE3_USE_NEON` so it builds on non-ARM targets.
+Local changes:
+- Renamed the `FishHash` namespace/API/files to `FDCXHash` / `fdcxhash.*`.
+- Coin-specific light-cache seed = `SHA-256("FDCXHash v1")`, so off-the-shelf FishHash miners cannot mine FDCX.
+- Build: `FDCXHash.cpp` compiles as C++, `3rdParty/*.c` as C (project enables both languages); `blake3.c` guards the `blake3_neon.c` include behind `BLAKE3_USE_NEON` to build on non-ARM.

@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-namespace FishHash {
+namespace FDCXHash {
 
 	union hash256 {
 	    uint64_t word64s[4];
@@ -31,7 +31,7 @@ namespace FishHash {
 	};
 
 
-	struct fishhash_context	{
+	struct fdcxhash_context	{
 	    const int light_cache_num_items;
 	    hash512* const light_cache;
 	    const int full_dataset_num_items;
@@ -39,9 +39,9 @@ namespace FishHash {
 	};
 	
 	
-	fishhash_context* get_context(bool full = false) noexcept;
-	void prebuild_dataset(fishhash_context*, uint32_t numThreads = 1) noexcept;
-	void hash(uint8_t * output, const fishhash_context * ctx, const uint8_t * header, uint64_t header_size) noexcept;
+	fdcxhash_context* get_context(bool full = false) noexcept;
+	void prebuild_dataset(fdcxhash_context*, uint32_t numThreads = 1) noexcept;
+	void hash(uint8_t * output, const fdcxhash_context * ctx, const uint8_t * header, uint64_t header_size) noexcept;
 }
 
 #ifdef __cplusplus

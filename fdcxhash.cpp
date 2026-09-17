@@ -1,4 +1,4 @@
-#include "FishHash.h"
+#include "fdcxhash.h"
 #include "3rdParty/keccak.h"
 #include "3rdParty/blake3.h"
 
@@ -9,7 +9,7 @@
 #include <thread>
 #include <vector>
 
-namespace FishHash {
+namespace FDCXHash {
 
 	/*****************************
 	
@@ -24,12 +24,13 @@ namespace FishHash {
 	
 	const int light_cache_num_items = 1179641;
 	const int full_dataset_num_items = 37748717;
-	hash256 seed = {.bytes={0xeb,0x01,0x63,0xae,0xf2,0xab,0x1c,0x5a,
-				0x66,0x31,0x0c,0x1c,0x14,0xd6,0x0f,0x42,
-				0x55,0xa9,0xb3,0x9b,0x0e,0xdf,0x26,0x53,
-				0x98,0x44,0xf1,0x17,0xad,0x67,0x21,0x19}};
+	// FDCX PoW seed = SHA-256("FDCXHash v1"); coin-specific so off-the-shelf FishHash miners cannot mine FDCX.
+	hash256 seed = {.bytes={0xcf,0xde,0x72,0x9a,0xae,0x51,0xeb,0x6c,
+				0xf3,0xf1,0x4a,0x10,0xaa,0x7e,0xa4,0x82,
+				0xbb,0x31,0x86,0x80,0xf6,0xde,0x7a,0x58,
+				0x7c,0x95,0x42,0xcf,0x64,0x44,0x0b,0xb4}};
 				
-	std::shared_ptr<fishhash_context> shared_context;
+	std::shared_ptr<fdcxhash_context> shared_context;
 	std::mutex shared_context_mutex;
 	
 	/*****************************
@@ -69,7 +70,7 @@ namespace FishHash {
 
 	    hash512 mix;
 
-	    inline item_state(const fishhash_context& ctx, int64_t index) noexcept
+	    inline item_state(const fdcxhash_context& ctx, int64_t index) noexcept
 	      : cache{ctx.light_cache},
 		num_cache_items{ctx.light_cache_num_items},
 		seed{static_cast<uint32_t>(index)}
@@ -96,7 +97,7 @@ namespace FishHash {
 	};
 
 
-	hash1024 calculate_dataset_item_1024(const fishhash_context& ctx, uint32_t index) noexcept
+	hash1024 calculate_dataset_item_1024(const fdcxhash_context& ctx, uint32_t index) noexcept
 	{
 	    item_state item0{ctx, int64_t(index) * 2};
 	    item_state item1{ctx, int64_t(index) * 2 + 1};
@@ -117,7 +118,7 @@ namespace FishHash {
 		
 	******************************/
 	
-	inline hash1024 lookup(const fishhash_context& ctx, uint32_t index) {
+	inline hash1024 lookup(const fdcxhash_context& ctx, uint32_t index) {
 		if (ctx.full_dataset != NULL) {
 			hash1024 * item = &ctx.full_dataset[index];
 			
@@ -132,7 +133,7 @@ namespace FishHash {
 		}
 	}
 
-	inline hash256 fishhash_kernel( const fishhash_context& ctx, const hash512& seed) noexcept {
+	inline hash256 fdcxhash_kernel( const fdcxhash_context& ctx, const hash512& seed) noexcept {
 		const uint32_t index_limit = static_cast<uint32_t>(ctx.full_dataset_num_items);
 		const uint32_t seed_init = seed.word32s[0];
 	    
@@ -173,7 +174,7 @@ namespace FishHash {
 		return mix_hash;
 	}
 
-	void hash(uint8_t * output, const fishhash_context * ctx, const uint8_t * header, uint64_t header_size) noexcept {
+	void hash(uint8_t * output, const fdcxhash_context * ctx, const uint8_t * header, uint64_t header_size) noexcept {
 		hash512 seed; 
 	   
 		blake3_hasher hasher;
@@ -181,7 +182,7 @@ namespace FishHash {
 		blake3_hasher_update(&hasher, header, header_size);
 		blake3_hasher_finalize(&hasher, seed.bytes, 64);
 				
-		const hash256 mix_hash = fishhash_kernel(*ctx, seed);
+		const hash256 mix_hash = fdcxhash_kernel(*ctx, seed);
 	    
 		uint8_t final_data[sizeof(seed) + sizeof(mix_hash)];
 		std::memcpy(&final_data[0], seed.bytes, sizeof(seed));
@@ -233,7 +234,7 @@ namespace FishHash {
 		}
 	}
 	
-	void build_dataset_segment(fishhash_context * ctx, uint32_t start, uint32_t end) {
+	void build_dataset_segment(fdcxhash_context * ctx, uint32_t start, uint32_t end) {
 		for (uint32_t i=start; i<end; ++i) {
 			ctx -> full_dataset[i] = calculate_dataset_item_1024(*ctx, i);
 		}
@@ -245,7 +246,7 @@ namespace FishHash {
 		
 	******************************/
 		
-	fishhash_context* get_context(bool full) noexcept {
+	fdcxhash_context* get_context(bool full) noexcept {
 		std::lock_guard<std::mutex> lock{shared_context_mutex};
 	
 		if (shared_context) {
@@ -269,7 +270,7 @@ namespace FishHash {
 		
 		hash1024* full_dataset = full ? reinterpret_cast<hash1024*>(alloc_data + context_alloc_size + light_cache_size): nullptr;
 				
-		shared_context.reset( new (alloc_data) fishhash_context{
+		shared_context.reset( new (alloc_data) fdcxhash_context{
      			light_cache_num_items,
 			light_cache,
        			full_dataset_num_items,
@@ -279,7 +280,7 @@ namespace FishHash {
 			
 	}
 		
-	void prebuild_dataset(fishhash_context * ctx, uint32_t numThreads) noexcept {
+	void prebuild_dataset(fdcxhash_context * ctx, uint32_t numThreads) noexcept {
 		// If the context is not initialized as full context, return to avoid segmentation faults
 		if (ctx->full_dataset == NULL) return;
 	
