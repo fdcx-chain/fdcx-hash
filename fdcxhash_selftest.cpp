@@ -1,8 +1,7 @@
-// Minimal self-test: run FishHash over a fixed input and print the 32-byte digest.
-// Purpose: confirm the vendored algorithm builds, runs, and is deterministic in our tree
-// before it becomes FDCXHash in the PoW. (Algorithm code is unmodified from upstream, whose
-// comparison tool asserts C-impl == Rust-impl, so a stable digest here means correct output.)
-#include "FishHash.h"
+// Minimal self-test: run FDCXHash over a fixed input and print the 32-byte digest.
+// Purpose: confirm FDCXHash builds, runs, and is deterministic before it's wired into the PoW.
+// FDCXHash = FishHash's algorithm with a coin-specific seed, so its digest differs from stock.
+#include "fdcxhash.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -20,17 +19,26 @@ int main()
     const char* msg = "the quick brown fox jumps over the lazy dog";
     const auto len = static_cast<uint64_t>(std::strlen(msg));
 
-    FishHash::fishhash_context* ctx = FishHash::get_context(/*full=*/false); // light cache
+    FDCXHash::fdcxhash_context* ctx = FDCXHash::get_context(/*full=*/false); // light cache
 
     uint8_t out1[32], out2[32];
-    FishHash::hash(out1, ctx, reinterpret_cast<const uint8_t*>(msg), len);
-    FishHash::hash(out2, ctx, reinterpret_cast<const uint8_t*>(msg), len);
+    FDCXHash::hash(out1, ctx, reinterpret_cast<const uint8_t*>(msg), len);
+    FDCXHash::hash(out2, ctx, reinterpret_cast<const uint8_t*>(msg), len);
+
+    // Known-answer: digest with the FDCX light-cache context (custom seed).
+    // Re-pin after any seed change: set kExpected to the digest printed below.
+    const char* kExpected = "";
+    char got[65];
+    for (int i = 0; i < 32; i++) std::snprintf(got + i * 2, 3, "%02x", out1[i]);
 
     printf("input: \"%s\"\n", msg);
     print_hex("digest:      ", out1, 32);
     print_hex("digest (2nd):", out2, 32);
 
     const bool deterministic = std::memcmp(out1, out2, 32) == 0;
+    const bool pinned = kExpected[0] != '\0';
+    const bool matches = !pinned || std::strcmp(got, kExpected) == 0;
     printf("deterministic: %s\n", deterministic ? "yes" : "NO");
-    return deterministic ? 0 : 1;
+    printf("known-answer:  %s\n", !pinned ? "(unpinned - run and set kExpected)" : (matches ? "PASS" : "FAIL"));
+    return (deterministic && matches) ? 0 : 1;
 }
