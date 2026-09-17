@@ -25,9 +25,9 @@ int main()
     FDCXHash::hash(out1, ctx, reinterpret_cast<const uint8_t*>(msg), len);
     FDCXHash::hash(out2, ctx, reinterpret_cast<const uint8_t*>(msg), len);
 
-    // Known-answer: digest with the FDCX light-cache context (custom seed).
-    // Re-pin after any seed change: set kExpected to the digest printed below.
-    const char* kExpected = "";
+    // Known-answer: digest with the FDCX light-cache context (seed = SHA-256("FDCXHash v1")).
+    // Re-pin only if the seed/algorithm changes.
+    const char* kExpected = "cf1263e09f9db74b3f11f908004106860ce4abfb0a9bdf740bb3f06177e454e9";
     char got[65];
     for (int i = 0; i < 32; i++) std::snprintf(got + i * 2, 3, "%02x", out1[i]);
 
