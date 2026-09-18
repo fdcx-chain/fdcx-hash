@@ -11,6 +11,8 @@ add_library(
     3rdParty/keccak.c
 )
 
+target_include_directories(FDCXHash PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
 install(TARGETS FDCXHash DESTINATION .)
 
 # Standalone correctness/determinism self-test (built only when this dir is the top project).
