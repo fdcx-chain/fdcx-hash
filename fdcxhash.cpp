@@ -25,10 +25,15 @@ namespace FDCXHash {
 	const int light_cache_num_items = 1179641;
 	const int full_dataset_num_items = 37748717;
 	// FDCX PoW seed = SHA-256("FDCXHash v1"); coin-specific so off-the-shelf FishHash miners cannot mine FDCX.
-	hash256 seed = {.bytes={0xcf,0xde,0x72,0x9a,0xae,0x51,0xeb,0x6c,
-				0xf3,0xf1,0x4a,0x10,0xaa,0x7e,0xa4,0x82,
-				0xbb,0x31,0x86,0x80,0xf6,0xde,0x7a,0x58,
-				0x7c,0x95,0x42,0xcf,0x64,0x44,0x0b,0xb4}};
+	hash256 seed = []{
+		hash256 s{};
+		const uint8_t b[32] = {0xcf,0xde,0x72,0x9a,0xae,0x51,0xeb,0x6c,
+					0xf3,0xf1,0x4a,0x10,0xaa,0x7e,0xa4,0x82,
+					0xbb,0x31,0x86,0x80,0xf6,0xde,0x7a,0x58,
+					0x7c,0x95,0x42,0xcf,0x64,0x44,0x0b,0xb4};
+		std::memcpy(s.bytes, b, 32);
+		return s;
+	}();
 				
 	std::shared_ptr<fdcxhash_context> shared_context;
 	std::mutex shared_context_mutex;
@@ -102,7 +107,7 @@ namespace FDCXHash {
 	    item_state item0{ctx, int64_t(index) * 2};
 	    item_state item1{ctx, int64_t(index) * 2 + 1};
 
-	    for (uint32_t j = 0; j < full_dataset_item_parents; ++j)
+	    for (uint32_t j = 0; j < (uint32_t)full_dataset_item_parents; ++j)
 	    {
 		item0.update(j);
 		item1.update(j);
@@ -135,11 +140,10 @@ namespace FDCXHash {
 
 	inline hash256 fdcxhash_kernel( const fdcxhash_context& ctx, const hash512& seed) noexcept {
 		const uint32_t index_limit = static_cast<uint32_t>(ctx.full_dataset_num_items);
-		const uint32_t seed_init = seed.word32s[0];
-	    
+
 		hash1024 mix{seed, seed};
 
-		for (uint32_t i = 0; i < num_dataset_accesses; ++i) {
+		for (uint32_t i = 0; i < (uint32_t)num_dataset_accesses; ++i) {
 					
 			// Calculate new fetching indexes
 			const uint32_t p0 = mix.word32s[0] % index_limit;
@@ -187,13 +191,9 @@ namespace FDCXHash {
 		uint8_t final_data[sizeof(seed) + sizeof(mix_hash)];
 		std::memcpy(&final_data[0], seed.bytes, sizeof(seed));
 		std::memcpy(&final_data[sizeof(seed)], mix_hash.bytes, sizeof(mix_hash));
-	    
-		hash256 finValue;
-	    
+
 		if (!output) output = static_cast<uint8_t*>(std::calloc(1, 32));
-		
-		uint32_t * data = (uint32_t *) final_data;
-			    
+
 		blake3_hasher_init(&hasher);
 		blake3_hasher_update(&hasher, final_data, 64 + 32);
 		blake3_hasher_finalize(&hasher, output, 32);
@@ -274,7 +274,8 @@ namespace FDCXHash {
      			light_cache_num_items,
 			light_cache,
        			full_dataset_num_items,
-        		full_dataset} );
+        		full_dataset},
+        		[](fdcxhash_context* p){ std::free(p); } );
         		
         	return shared_context.get();
 			
