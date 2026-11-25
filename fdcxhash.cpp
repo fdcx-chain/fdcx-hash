@@ -141,7 +141,7 @@ namespace FDCXHash {
 	inline hash256 fdcxhash_kernel( const fdcxhash_context& ctx, const hash512& seed) noexcept {
 		const uint32_t index_limit = static_cast<uint32_t>(ctx.full_dataset_num_items);
 
-		hash1024 mix{seed, seed};
+		hash1024 mix{{seed, seed}};
 
 		for (uint32_t i = 0; i < (uint32_t)num_dataset_accesses; ++i) {
 					
