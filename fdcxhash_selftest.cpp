@@ -1,6 +1,6 @@
 // Minimal self-test: run FDCXHash over a fixed input and print the 32-byte digest.
 // Purpose: confirm FDCXHash builds, runs, and is deterministic before it's wired into the PoW.
-// FDCXHash = FishHash's algorithm with a coin-specific seed, so its digest differs from stock.
+// The digest is pinned below; a change of seed or algorithm must fail here.
 #include "fdcxhash.h"
 
 #include <cstdint>
@@ -25,7 +25,7 @@ int main()
     FDCXHash::hash(out1, ctx, reinterpret_cast<const uint8_t*>(msg), len);
     FDCXHash::hash(out2, ctx, reinterpret_cast<const uint8_t*>(msg), len);
 
-    // Known-answer: digest with the FDCX light-cache context (seed = SHA-256("FDCXHash v1")).
+    // Known-answer: digest with the FDCX light-cache context.
     // Re-pin only if the seed/algorithm changes.
     const char* kExpected = "cf1263e09f9db74b3f11f908004106860ce4abfb0a9bdf740bb3f06177e454e9";
     char got[65];

@@ -24,7 +24,7 @@ namespace FDCXHash {
 	
 	const int light_cache_num_items = 1179641;
 	const int full_dataset_num_items = 37748717;
-	// FDCX PoW seed = SHA-256("FDCXHash v1"); coin-specific so off-the-shelf FishHash miners cannot mine FDCX.
+	// FDCX PoW seed, coin-specific.
 	hash256 seed = []{
 		hash256 s{};
 		const uint8_t b[32] = {0xcf,0xde,0x72,0x9a,0xae,0x51,0xeb,0x6c,

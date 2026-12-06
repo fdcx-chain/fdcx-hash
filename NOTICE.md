@@ -9,5 +9,5 @@ FDCX's proof-of-work hash. Vendored from Iron Fish's FishHash and modified here.
 
 Local changes:
 - Renamed the `FishHash` namespace/API/files to `FDCXHash` / `fdcxhash.*`.
-- Coin-specific light-cache seed = `SHA-256("FDCXHash v1")`, so off-the-shelf FishHash miners cannot mine FDCX.
+- Coin-specific light-cache seed.
 - Build: `FDCXHash.cpp` compiles as C++, `3rdParty/*.c` as C (project enables both languages); `blake3.c` guards the `blake3_neon.c` include behind `BLAKE3_USE_NEON` to build on non-ARM.
