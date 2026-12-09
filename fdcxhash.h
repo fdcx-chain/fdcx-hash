@@ -1,3 +1,4 @@
+// Part of fdcx-hash (MPL-2.0); FDCX modifications Copyright (c) 2026 FearDC Team, origin in README.md.
 #pragma once
 
 #include <cstdint>

@@ -5,6 +5,7 @@ FDCX's proof-of-work hash. Vendored from Iron Fish's FishHash and modified here.
 - Upstream: https://github.com/iron-fish/fish-hash
 - License: MPL-2.0, as FishHash is in the main Iron Fish codebase (https://github.com/iron-fish/ironfish) and the
   `fish_hash` crate; modifications to these files remain MPL-2.0. Full text in [LICENSE](LICENSE).
+- FDCX modifications: Copyright (c) 2026 FearDC Team.
 - Bundles BLAKE3 and Keccak under `3rdParty/`.
 
 Local changes:

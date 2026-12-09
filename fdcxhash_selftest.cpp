@@ -1,3 +1,4 @@
+// Part of fdcx-hash (MPL-2.0), Copyright (c) 2026 FearDC Team.
 // Minimal self-test: run FDCXHash over a fixed input and print the 32-byte digest.
 // Purpose: confirm FDCXHash builds, runs, and is deterministic before it's wired into the PoW.
 // The digest is pinned below; a change of seed or algorithm must fail here.
